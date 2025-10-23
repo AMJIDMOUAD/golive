@@ -1,0 +1,6 @@
+{"source":"clients.any","when":{"endpoint":"/_health/appraisal-node","method":"GET"},"then":{"static":{"code":200,"body":{"ok":true,"service":"appraisal-node"}}},"upsert":true}
+{"source":"clients.any","when":{"endpoint":"/node/appraise","method":"POST"},"then":{"proxy":{"service":"appraisal.factoryai.node.svc:8080","path":"/node/appraise"}},"upsert":true}
+{"source":"clients.any","when":{"endpoint":"/node/appraise/batch","method":"POST"},"then":{"proxy":{"service":"appraisal.factoryai.node.svc:8080","path":"/node/appraise/batch"}},"upsert":true}
+{"source":"clients.any","when":{"endpoint":"/node/price","method":"POST"},"then":{"proxy":{"service":"appraisal.factoryai.node.svc:8080","path":"/node/price"}},"upsert":true}
+{"source":"clients.any","when":{"endpoint":"/node/score","method":"POST"},"then":{"proxy":{"service":"appraisal.factoryai.node.svc:8080","path":"/node/score"}},"upsert":true}
+{"source":"clients.any","when":{"endpoint":"/node/webhook","method":"POST"},"then":{"proxy":{"service":"appraisal.factoryai.node.svc:8080","path":"/node/webhook"}},"upsert":true}

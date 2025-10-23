@@ -1,0 +1,116 @@
+{
+  "id": "xoverse.node.appraisal.factoryai.v1",
+  "kind": "handshake.v1",
+  "owner": "REMI / Exoverse",
+  "title": "Appraisal Factory AI • Back-End Node",
+  "tagline": "Valuations, pricing guidance, and risk scoring for offers, bundles, and vertical apps.",
+  "version": "1.0.0",
+  "visibility": "internal",
+  "status": "available",
+  "category": ["Node","Valuation","Pricing","Risk","Orchestration"],
+  "roles": ["backend.node","scoring","pricing","advice","risk"],
+  "capabilities": [
+    "appraisal.evaluate",
+    "appraisal.batch",
+    "pricing.suggest",
+    "risk.score",
+    "evidence.attach",
+    "webhook.notify"
+  ],
+  "depends_on": [
+    { "id": "xoverse.core.dad.v3", "required": true },
+    { "id": "xoverse.core.leapq.v1", "required": true }
+  ],
+  "integration": {
+    "through": "dad",
+    "partners": {
+      "bundle_app_factory": "xoverse.app.bundle.appfactory.v1",
+      "clear_verticals":   "xoverse.app.clearverticals.v1",
+      "offer_engine":      "xoverse.engine.offers.v1",
+      "smith_agents":      "xoverse.agents.smith.v3"
+    },
+    "events_in":  ["offer.created","bundle.draft","vertical.item.submitted"],
+    "events_out": ["appraisal.ready","pricing.suggested","risk.flagged"]
+  },
+  "api": {
+    "base_url": "https://node.appraisal.exoverse.io",
+    "endpoints": {
+      "health":   { "path": "/node/health",         "method": "GET",  "auth": false },
+      "appraise": { "path": "/node/appraise",       "method": "POST", "auth": true },
+      "batch":    { "path": "/node/appraise/batch", "method": "POST", "auth": true },
+      "score":    { "path": "/node/score",          "method": "POST", "auth": true },
+      "price":    { "path": "/node/price",          "method": "POST", "auth": true },
+      "webhook":  { "path": "/node/webhook",        "method": "POST", "auth": true }
+    }
+  },
+  "contracts": {
+    "appraise_request": {
+      "item_id": "string",
+      "type": "string",
+      "attributes": "object",
+      "evidence": "array[uri]",
+      "tenant_id": "string",
+      "idempotency_key": "string"
+    },
+    "appraise_response": {
+      "item_id": "string",
+      "valuation_usd": "number",
+      "confidence_pct": "number",
+      "explain": "object",
+      "risk_score": "number",
+      "tags": "array[string]"
+    }
+  },
+  "policies": {
+    "auth": {
+      "protocol": "oidc",
+      "issuer": "https://auth.remimediaventures.com",
+      "audience": "exoverse-internal",
+      "roles": { "write": ["factory.ops","offer.engine"], "read": ["ops","audit","agent"] }
+    },
+    "idempotency": { "required_on": ["POST:/node/*"], "window_minutes": 240 },
+    "rate_limits": {
+      "POST:/node/appraise":       { "rpm": 1200, "burst": 400 },
+      "POST:/node/appraise/batch": { "rpm": 200,  "burst": 50  },
+      "POST:/node/price":          { "rpm": 800,  "burst": 200 }
+    },
+    "budget": { "per_call_usd_max": 0.03, "daily_usd_max": 1500 },
+    "privacy": {
+      "pii.allowed": false,
+      "store.inputs": "hash_only",
+      "store.outputs": "ttl_24h"
+    }
+  },
+  "telemetry": {
+    "metrics": [
+      "af.node.appraisals",
+      "af.node.latency_ms.p95",
+      "af.node.confidence.avg",
+      "af.node.risk.flags",
+      "af.node.errors"
+    ],
+    "events_sink": "https://telemetry.exoverse.io/v1/ingest",
+    "sampling": 1.0
+  },
+  "provenance": {
+    "emit": true,
+    "topics": ["af.node.audit","af.node.explain"],
+    "signed": true,
+    "include": ["tenant_id","item_id","trace_id","model.hash","dataset.ref"]
+  },
+  "runtime": {
+    "service_name": "appraisal.factoryai.node.svc:8080",
+    "scaling": { "min": 2, "max": 64, "policy": "cpu|latency" },
+    "canary":  { "stages": [10,50,100], "halt_on_error_rate_pct": 0.7 }
+  },
+  "health_path": "/node/health",
+  "meta": {
+    "dad_ready": true,
+    "generated_at": "NOW_UTC_ISO8601",
+    "notes": [
+      "Acts as shared valuation/pricing node for offers, bundles, and vertical SKUs.",
+      "No PII persisted; inputs redacted/hashed in provenance."
+    ]
+  },
+  "signature": { "algo": "ed25519", "sig": "<fill-at-upsert>", "key_id": "remi-internal" }
+}

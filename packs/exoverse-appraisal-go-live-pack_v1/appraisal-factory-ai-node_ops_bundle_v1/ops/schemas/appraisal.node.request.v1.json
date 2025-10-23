@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Appraisal Node Request v1",
+  "type": "object",
+  "required": ["item_id","type","attributes","tenant_id"],
+  "properties": {
+    "item_id": { "type": "string" },
+    "type": { "type": "string" },
+    "attributes": { "type": "object" },
+    "evidence": { "type": "array", "items": { "type": "string", "format": "uri" } },
+    "tenant_id": { "type": "string" },
+    "idempotency_key": { "type": "string" }
+  },
+  "additionalProperties": true
+}

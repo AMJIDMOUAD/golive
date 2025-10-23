@@ -1,0 +1,3 @@
+{"source":"events.offer.created","then":{"invoke":{"method":"POST","url":"/node/appraise"}},"upsert":true}
+{"source":"events.bundle.draft","then":{"invoke":{"method":"POST","url":"/node/appraise"}},"upsert":true}
+{"source":"events.vertical.item.submitted","then":{"invoke":{"method":"POST","url":"/node/appraise"}},"upsert":true}
